@@ -54,6 +54,14 @@
   #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 50; overflow: auto; padding: 12px; cursor: zoom-out; }
   #zoom img { width: 100%; max-width: 1200px; display: block; margin: 0 auto; }
   #zoom p { color: #fff; text-align: center; font-size: 14px; }
+  #disclaimer { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #disclaimer.hidden { display: none; }
+  .disclaimer-card { background: #fffdf5; border: 2px solid #c9a86a; border-radius: 14px; max-width: 480px; width: 100%; max-height: 82vh; overflow: auto; padding: 18px 18px 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  .disclaimer-card h2 { font-size: 19px; margin: 0 0 4px; color: #2f5d3a; }
+  .disclaimer-card .sub { font-size: 13px; color: #777; margin: 0 0 10px; }
+  .disclaimer-card ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.65; }
+  .disclaimer-card li { margin-bottom: 6px; }
+  .disclaimer-card .btn { width: 100%; margin: 12px 0 0; }
   footer { margin-top: 20px; font-size: 13px; color: #777; }
   #cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
   #cards.hidden { display: none; }
@@ -139,7 +147,7 @@
       <button class="btn ghost" id="btn-flash-wrong">只抽不会的（<span id="flash-wrong-count">0</span>）</button>
       <button class="btn ghost" id="btn-atlas">看图鉴（40 张）</button>
     </div>
-    <footer>第二章三组真菌配有思维导图原图；其余章节要点转录自复习资料，未添加资料外新知识点。</footer>
+    <footer>第二章三组真菌配有思维导图原图；其余章节要点转录自复习资料，未添加资料外新知识点。<br><a href="#" id="link-disclaimer">叠甲说明（免责声明）</a></footer>
   </section>
 
   <!-- DETAIL -->
@@ -239,6 +247,25 @@
 <div id="zoom" class="hidden">
   <p>点任意处关闭 · 可双指 / 滚轮放大查看</p>
   <img id="zoom-img" alt="思维导图（放大）">
+</div>
+
+<!-- 宇宙级叠甲说明 · 仅首次访问弹出 -->
+<div id="disclaimer" class="hidden">
+  <div class="disclaimer-card">
+    <h2>🛡 宇宙级叠甲说明</h2>
+    <p class="sub">请先叠满甲，再安心复习。本声明共八层，层层免责。</p>
+    <ol>
+      <li>本站全部内容由<b>小喳个人</b>整理编写，纯属个人复习笔记，<b>不代表学校、不代表老师、不代表任何官方立场</b>；如有雷同，纯属都在学同一门课。</li>
+      <li>内容转录自本人复习资料与课堂笔记，整理过程中<b>可能存在错别字、记忆偏差、理解错误、版本滞后</b>，<b>不保证准确性、完整性、时效性与适用性</b>，请自行甄别。</li>
+      <li>本站<b>不预测、不暗示、不保证任何考试内容</b>；考试考什么、怎么考，以老师和试卷为准。无论“压中”还是“压不中”，本站及作者<b>均不承担任何责任</b>。</li>
+      <li>拉丁名、代表病害等一切知识点，请以<b>教材、老师讲授与权威资料</b>为准；发现本站有误，欢迎提醒，但<b>不保证及时更正、不保证一定采纳</b>。</li>
+      <li>本站仅供个人学习交流，<b>不构成任何教学承诺、辅导承诺、成绩保证或通过保证</b>；复习效果因人而异，与本站无关。</li>
+      <li>显微镜照片为本人实验课拍摄，仅供辨认参考；对图片的清晰度、代表性与拍摄质量<b>不作任何保证</b>。</li>
+      <li>你的刷题进度与错题只保存在你自己的浏览器里（localStorage），本站<b>不收集、不上传、不共享任何个人信息</b>；换浏览器、清缓存后进度消失，与本站无关。</li>
+      <li>继续使用本站，即表示你已完整阅读并理解以上全部内容，并同意<b>自行承担使用本站的一切后果</b>，包括但不限于记错、背错、考砸、挂科；<b>在任何情况下</b>，本站及作者均不对因使用本站内容而产生的任何直接或间接损失承担责任。本声明的最终解释权归小喳所有，小喳保留随时修改本声明而不另行通知的权利。</li>
+    </ol>
+    <button class="btn" id="btn-disclaimer-ok">我知道了（已阅，责任自负）</button>
+  </div>
 </div>
 
 <script>
@@ -587,6 +614,14 @@ $("btn-atlas").addEventListener("click", function () { renderAtlas(); show("view
 $("btn-atlas-home").addEventListener("click", function () { renderHome(); show("view-home"); });
 $("btn-atlas-home2").addEventListener("click", function () { renderHome(); show("view-home"); });
 $("flash-wrong-count").textContent = genusWrong.length;
+
+/* 宇宙级叠甲说明：仅首次访问弹出；点“我知道了”后记在本机，不再自动弹出，页脚可随时重看 */
+var DKEY = "junshi-disclaimer-seen";
+function showDisclaimer() { $("disclaimer").classList.remove("hidden"); }
+function hideDisclaimer() { $("disclaimer").classList.add("hidden"); lsSet(DKEY, "1"); }
+$("btn-disclaimer-ok").addEventListener("click", hideDisclaimer);
+$("link-disclaimer").addEventListener("click", function (e) { e.preventDefault(); showDisclaimer(); });
+if (!lsGet(DKEY)) { showDisclaimer(); }
 
 renderHome();
 </script>
